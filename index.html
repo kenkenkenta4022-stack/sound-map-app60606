@@ -31,8 +31,11 @@
     .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; cursor: pointer; transition: transform 0.1s, border-color 0.1s; }
     .card:hover { border-color: #0284c7; transform: translateY(-1px); }
     .card-title { font-weight: bold; font-size: 15px; color: #0f172a; margin-bottom: 4px; }
-    .card-desc { font-size: 12px; color: #64748b; }
+    .card-desc { font-size: 12px; color: #64748b; margin-bottom: 8px; }
     
+    /* 🔊 音声プレイヤーのスタイリング */
+    .audio-player { width: 100%; height: 36px; margin-top: 6px; border-radius: 6px; outline: none; }
+
     #aiResult { background: #f0f9ff; border: 1px solid #0284c7; padding: 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; color: #0369a1; display: none; margin-top: 10px; }
 
     /* 📱 スマホ用レスポンシブデザイン（画面幅 768px 以下） */
@@ -48,7 +51,7 @@
 
 <div id="app-container">
   <div id="sidebar">
-    <h1>🔊 函館サウンドマップ AI</h1>
+    <h1>Sound Walk Hakodate</h1>
 
     <!-- 条件選択 -->
     <div>
@@ -91,19 +94,18 @@
 </div>
 
 <script>
-  // スポットデータ
+  // スポットデータ（audioUrlに音源ファイルパスまたはURLを指定）
   const SPOTS_DATA = [
-    { id: "spot1", title: "ベイエリアの市電の音", desc: "電車の賑やかな音", lat: 41.7720854, lng: 140.727309, category: "train" },
-    { id: "spot2", title: "朝市の車の音", desc: "賑やかな音（函館朝市）", lat: 41.7725, lng: 140.7238, category: "car" },
-    { id: "spot3", title: "五稜郭公園", desc: "静かな自然の音", lat: 41.7968, lng: 140.7570, category: "nature" },
-    { id: "spot4", title: "五稜郭タワー", desc: "賑やかな人の声や館内アナウンス", lat: 41.7946, lng: 140.7540, category: "people" },
-    { id: "spot5", title: "噴水の音", desc: "自然の中の落ち着きのある綺麗な音", lat: 41.75738, lng: 140.71666, category: "sea,people" },
-    { id: "spot6", title: "自然の音", desc: "自然の静かな音", lat: 41.8492109, lng: 140.7602815, category: "nature" },
-    { id: "spot7", title: "ヒースガーデン", desc: "自然の静かな音", lat: 41.8492109, lng: 140.7602815, category: "nature" },
-    { id: "spot8", title: "飛行機", desc: "飛行機の音", lat: 41.76719, lng: 140.82399, category: "airplane" },
-    { id: "spot9", title: "本町", desc: "賑やかな人の音（本町交差点周辺）", lat: 41.7895, lng: 140.7525, category: "people" },
-    { id: "spot10", title: "ひょうたん池公園", desc: "小鳥の囀りや森のせせらぎ", lat: 41.75555, lng: 140.71425, category: "sea" },
-    { id: "spot11", title: "こどもの国の子供の声", desc: "子どもの賑わっている声", lat: 41.75672, lng: 140.71644, category: "people" }
+    { id: "spot1", title: "ベイエリアの市電の音", desc: "電車の賑やかな音", lat: 41.7720854, lng: 140.727309, category: "train", audioUrl: "市電の音.m4a" },
+    { id: "spot2", title: "朝市の車の音", desc: "賑やかな音（函館朝市）", lat: 41.7725, lng: 140.7238, category: "car", audioUrl: "車の音.m4a" },
+    { id: "spot3", title: "五稜郭公園", desc: "静かな自然の音", lat: 41.7968, lng: 140.7570, category: "nature", audioUrl: "五稜郭公園の自然音.m4a" },
+    { id: "spot4", title: "五稜郭タワー", desc: "賑やかな人の声や館内アナウンス", lat: 41.7946, lng: 140.7540, category: "people", audioUrl: "五稜郭タワーのアナウンス.m4a" },
+    { id: "spot5", title: "噴水の音", desc: "自然の中の落ち着きのある綺麗な音", lat: 41.75738, lng: 140.71666, category: "sea,people", audioUrl: "噴水.m4a" },
+    { id: "spot6", title: "ヒースガーデン", desc: "自然の静かな音", lat: 41.8492109, lng: 140.7602815, category: "nature", audioUrl: "ヒースガーデン.m4a" },
+    { id: "spot7", title: "飛行機", desc: "飛行機の音", lat: 41.76719, lng: 140.82399, category: "airplane", audioUrl: "飛行機の音.m4a" },
+    { id: "spot8", title: "本町", desc: "賑やかな人の音（本町交差点周辺）", lat: 41.7895, lng: 140.7525, category: "people", audioUrl: "本町.m4a" },
+    { id: "spot9", title: "ひょうたん池公園", desc: "小鳥の囀りや森のせせらぎ", lat: 41.75555, lng: 140.71425, category: "sea", audioUrl: "ひょうたん池公園.m4a" },
+    { id: "spot10", title: "こどもの国の子供の声", desc: "子どもの賑わっている声", lat: 41.75672, lng: 140.71644, category: "people", audioUrl: "子供声.m4a" }
   ];
 
   let map;
@@ -116,7 +118,7 @@
     map = new google.maps.Map(mapElement, {
       center: { lat: 41.775, lng: 140.730 },
       zoom: 13,
-      gestureHandling: "greedy" // スマホでの地図操作（スワイプ）をスムーズにする設定
+      gestureHandling: "greedy"
     });
 
     document.querySelectorAll('.tag').forEach(tag => {
@@ -163,13 +165,17 @@
 
       const card = document.createElement("div");
       card.className = "card";
-      card.onclick = () => {
+      card.onclick = (e) => {
+        // 音声プレイヤー操作時は地図移動をスキップ
+        if (e.target.tagName === "AUDIO" || e.target.closest("audio")) return;
         map.setCenter({ lat: latNum, lng: lngNum });
         map.setZoom(16);
       };
+
       card.innerHTML = `
         <div class="card-title">${spot.title}</div>
         <div class="card-desc">${spot.desc}</div>
+        ${spot.audioUrl ? `<audio class="audio-player" controls src="${spot.audioUrl}" preload="none"></audio>` : ''}
       `;
       listEl.appendChild(card);
     });
@@ -190,7 +196,7 @@
     あなたは函館の観光・散歩コースのエキスパートです。
     ユーザーの気分: 「${mood}」
     散歩時間: 約 ${walkTime} 分間
-    选择された音要素: ${activeTags}
+    選択された音要素: ${activeTags}
     
     以下のスポット候補から、必ず【2〜4箇所】選択しておすすめの巡り順と解説を作成してください。
     スポット候補: ${JSON.stringify(SPOTS_DATA.map(s => ({ id: s.id, title: s.title, desc: s.desc, lat: s.lat, lng: s.lng })))}
